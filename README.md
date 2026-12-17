@@ -103,8 +103,7 @@ Proyecto_Market_Place/
 │   │       ├── css/style.css
 │   │       └── js/app.js            # Gráficos Chart.js y filtros
 │   ├── iniciar_local.py             # Ejecuta el tablero en localhost:5000
-│   ├── requirements.txt             # Dependencias para Vercel
-│   └── vercel.json                  # Configuración de rutas en Vercel
+│   └── requirements.txt             # Dependencias para Vercel
 ├── iniciar_tablero.bat              # Inicio rápido del tablero en Windows
 ├── pyproject.toml                   # Proyecto y dependencias gestionadas con uv
 ├── uv.lock                          # Versiones bloqueadas de dependencias
@@ -405,16 +404,16 @@ El tablero está preparado para desplegarse como proyecto independiente usando l
 
 Archivos clave:
 
-- `tablero/api/index.py`: expone la aplicación WSGI Flask en la variable `app`.
-- `tablero/vercel.json`: redirige todas las rutas hacia `/api/index`.
+- `tablero/api/index.py`: expone la aplicación WSGI Flask en la variable `app` (Vercel la detecta automáticamente con el preset Flask).
 - `tablero/requirements.txt`: incluye solo `flask`, `psycopg2-binary` y `python-dotenv` (nunca `duckdb` ni `pandas`).
 
 Pasos generales:
 
 1. Importar el repositorio en Vercel.
 2. Configurar **Root Directory** en `tablero`.
-3. Configurar la variable de entorno `DATABASE_URL` en Vercel (con `sslmode=require`).
+3. Configurar la variable de entorno `DATABASE_URL` en Vercel para el entorno **Production** (con `sslmode=require`).
 4. Desplegar.
+5. Para diagnosticar la conexión, abrir `https://<dominio>/salud`: responde `saludable: true` si hay conexión o un `detalle` seguro (sin contraseña) si falla.
 
 El tablero desplegado lee directamente de Supabase, por lo que no necesita `olist.duckdb`, `Insumos/` ni `.env` dentro del repositorio.
 

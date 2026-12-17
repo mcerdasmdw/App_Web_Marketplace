@@ -83,7 +83,11 @@ def filtros():
         ms = (time.perf_counter() - inicio_pagina) * 1000
         print(f"[pagina] GET /api/filtros: {ms:.1f} ms", flush=True)
         return jsonify(payload)
-    except Exception:
+    except Exception as exc:
+        print(
+            f"[error] GET /api/filtros: {db.mensaje_seguro(exc)}",
+            flush=True,
+        )
         return jsonify({"error": "No se pudieron obtener los filtros de la base de datos."}), 500
 
 
@@ -127,7 +131,12 @@ def datos():
         ms = (time.perf_counter() - inicio_pagina) * 1000
         print(f"[pagina] GET /api/datos anio={anio} estado={estado}: {ms:.1f} ms", flush=True)
         return jsonify(payload)
-    except Exception:
+    except Exception as exc:
+        print(
+            f"[error] GET /api/datos anio={anio} estado={estado}: "
+            f"{db.mensaje_seguro(exc)}",
+            flush=True,
+        )
         return jsonify({"error": "Error al consultar la base de datos de Supabase."}), 500
 
 
@@ -144,8 +153,16 @@ def salud():
         finally:
             conn.close()
         return jsonify({"saludable": True, "mensaje": "Conexion a Supabase correcta."})
-    except Exception:
+    except Exception as exc:
+        detalle = db.mensaje_seguro(exc)
+        print(f"[error] GET /salud: {detalle}", flush=True)
         return (
-            jsonify({"saludable": False, "mensaje": "No se pudo conectar a la base de datos."}),
+            jsonify(
+                {
+                    "saludable": False,
+                    "mensaje": "No se pudo conectar a la base de datos.",
+                    "detalle": detalle,
+                }
+            ),
             500,
         )
