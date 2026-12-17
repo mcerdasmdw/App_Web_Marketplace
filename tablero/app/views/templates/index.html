@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tablero Olist · Marketplace</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="cabecera__contenido">
+      <div class="cabecera__titulos">
+        <h1 class="cabecera__titulo">Tablero Olist · Marketplace</h1>
+        <p class="cabecera__subtitulo">Ventas, entregas y satisfacción · 2016 a 2018</p>
+      </div>
+      <div class="cabecera__fuente">Modelo estrella en Supabase</div>
+    </div>
+  </header>
+
+  <div class="contenedor">
+    <div id="banner-error" class="banner banner--error" style="display:none;"></div>
+
+    <div class="filtros">
+      <div class="filtros__grupo">
+        <label class="filtros__etiqueta" for="filtro-anio">Año de la compra</label>
+        <select class="filtros__select" id="filtro-anio"></select>
+      </div>
+      <div class="filtros__grupo">
+        <label class="filtros__etiqueta" for="filtro-estado">Estado del cliente</label>
+        <select class="filtros__select" id="filtro-estado"></select>
+      </div>
+      <button class="filtros__boton" id="btn-limpiar">Limpiar filtros</button>
+    </div>
+
+    <div id="estado-carga" class="cargando">Cargando datos...</div>
+
+    <div class="indicadores" id="indicadores">
+      <div class="indicador">
+        <div class="indicador__valor" id="ind-ventas">-</div>
+        <div class="indicador__etiqueta">Ventas</div>
+      </div>
+      <div class="indicador">
+        <div class="indicador__valor" id="ind-pedidos">-</div>
+        <div class="indicador__etiqueta">Pedidos</div>
+      </div>
+      <div class="indicador">
+        <div class="indicador__valor" id="ind-ticket">-</div>
+        <div class="indicador__etiqueta">Ticket promedio</div>
+      </div>
+      <div class="indicador">
+        <div class="indicador__valor" id="ind-clientes">-</div>
+        <div class="indicador__etiqueta">Clientes</div>
+      </div>
+      <div class="indicador">
+        <div class="indicador__valor" id="ind-calificacion">-</div>
+        <div class="indicador__etiqueta">Calificación promedio</div>
+      </div>
+      <div class="indicador">
+        <div class="indicador__valor" id="ind-tardia">-</div>
+        <div class="indicador__etiqueta">Entregas tardías</div>
+      </div>
+    </div>
+
+    <main class="grid" id="grid">
+      <section class="tarjeta pregunta pregunta--p1">
+        <h2 class="tarjeta__titulo">¿Cuánto vendemos y cómo evolucionan las ventas mes a mes?</h2>
+        <div class="tarjeta__contenido tarjeta__contenido--grafico"><canvas id="grafico-ventas-mes"></canvas></div>
+        <p class="tarjeta__lectura" id="lectura-p1"></p>
+      </section>
+
+      <section class="tarjeta pregunta">
+        <h2 class="tarjeta__titulo">¿Qué categorías concentran las ventas? (Pareto)</h2>
+        <div class="tarjeta__contenido tarjeta__contenido--grafico tarjeta__contenido--alto"><canvas id="grafico-categorias"></canvas></div>
+        <p class="tarjeta__lectura" id="lectura-p2"></p>
+      </section>
+
+      <section class="tarjeta pregunta">
+        <h2 class="tarjeta__titulo">¿En qué estados de Brasil están nuestros clientes?</h2>
+        <div class="tarjeta__contenido tarjeta__contenido--grafico"><canvas id="grafico-estados"></canvas></div>
+        <p class="tarjeta__lectura" id="lectura-p3"></p>
+      </section>
+
+      <section class="tarjeta pregunta">
+        <h2 class="tarjeta__titulo">¿Cómo pagan los clientes?</h2>
+        <div class="tarjeta__contenido tarjeta__contenido--grafico"><canvas id="grafico-pagos"></canvas></div>
+        <p class="tarjeta__lectura" id="lectura-p4"></p>
+      </section>
+
+      <section class="tarjeta pregunta">
+        <h2 class="tarjeta__titulo">¿Entregamos a tiempo?</h2>
+        <div class="tarjeta__contenido tarjeta__contenido--grafico"><canvas id="grafico-entrega"></canvas></div>
+        <p class="tarjeta__lectura" id="lectura-p5"></p>
+      </section>
+
+      <section class="tarjeta pregunta">
+        <h2 class="tarjeta__titulo">¿Qué tan satisfechos quedan los clientes y cuánto pesa una entrega tardía?</h2>
+        <div class="tarjeta__contenido">
+          <div class="grafico-doble">
+            <div class="grafico-doble__lienzo"><canvas id="grafico-satisfaccion"></canvas></div>
+            <div class="satisfaccion__resumen">
+              <div class="cifra">
+                <div class="cifra__valor" id="sat-prom-atiempo">-</div>
+                <div class="cifra__etiqueta">Promedio entrega a tiempo</div>
+              </div>
+              <div class="cifra">
+                <div class="cifra__valor" id="sat-prom-tardia">-</div>
+                <div class="cifra__etiqueta">Promedio entrega tardía</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="tarjeta__lectura" id="lectura-p6"></p>
+      </section>
+
+      <section class="tarjeta pregunta">
+        <h2 class="tarjeta__titulo">¿Quiénes son los vendedores que más venden?</h2>
+        <div class="tarjeta__contenido tarjeta__contenido--tabla">
+          <div class="tabla-contenedor">
+            <table class="tabla-vendedores">
+              <thead>
+                <tr>
+                  <th>Posición</th>
+                  <th>Vendedor</th>
+                  <th>Ciudad</th>
+                  <th>Estado</th>
+                  <th>Ventas</th>
+                  <th>Pedidos</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-vendedores"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="tarjeta__lectura" id="lectura-p7"></p>
+      </section>
+    </main>
+
+    <footer class="pie">
+      Universidad Fundepos · Técnico en IA Empresarial · Módulo 4 ·
+      <span id="fecha-consulta"></span>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
